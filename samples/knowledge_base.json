@@ -1,0 +1,22 @@
+{
+  "billing": {
+    "title": "Billing and Refund Workflow",
+    "recommended_action": "Please confirm the invoice id and payment timestamp so I can reconcile the duplicate charge."
+  },
+  "login": {
+    "title": "Account Access Recovery",
+    "recommended_action": "Please try a password reset and confirm whether MFA is still active on the account."
+  },
+  "integration": {
+    "title": "Webhook Integration Debugging",
+    "recommended_action": "Please verify the webhook token, retry policy, and most recent failed event id."
+  },
+  "bug": {
+    "title": "Bug Triage Intake",
+    "recommended_action": "Please share the reproduction steps, expected behavior, and latest error message."
+  },
+  "general": {
+    "title": "General Support Intake",
+    "recommended_action": "Please share any screenshots, timestamps, and affected user ids."
+  }
+}

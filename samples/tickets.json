@@ -1,0 +1,18 @@
+[
+  {
+    "id": "TCK-1001",
+    "customer_name": "Avery",
+    "customer_tier": 3,
+    "age_hours": 4,
+    "subject": "Webhook sync failed in production",
+    "body": "Our CRM integration stopped sending webhook events and production onboarding is blocked."
+  },
+  {
+    "id": "TCK-1002",
+    "customer_name": "Mina",
+    "customer_tier": 1,
+    "age_hours": 16,
+    "subject": "Invoice refund question",
+    "body": "We were charged twice and need help with a refund."
+  }
+]
