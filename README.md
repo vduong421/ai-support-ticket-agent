@@ -1,64 +1,65 @@
-﻿# AI Support Ticket Agent
+# AI Support Ticket Agent
 
-A small Python agent workflow that classifies support tickets, retrieves relevant knowledge-base guidance, drafts a response, and recommends the next action.
+AI Support Ticket Agent is a local support-operations tool that classifies customer tickets, retrieves the most relevant knowledge-base article, drafts a first response, and recommends whether the issue should be answered, escalated, or debugged further.
 
-## Why It Matches AI Agent Jobs
+The system combines deterministic routing logic with a local AI analyst so teams can keep rule-based results reproducible while using AI to explain risk, ownership, and next steps in plain language.
 
-- Shows agent-style routing: classify, retrieve, draft, escalate
-- Uses a lightweight knowledge base and ticket memory
-- Produces structured JSON outputs that can feed a dashboard or workflow tool
-- Useful for AI-agent startups such as MAI and Pylon
+## What It Does
 
-## Features
+- Loads support tickets and knowledge-base articles from local JSON files.
+- Classifies each ticket into billing, login, integration, bug, or general support categories.
+- Scores operational priority from customer impact, severity, keywords, and account context.
+- Retrieves the best matching knowledge-base article for the ticket category.
+- Drafts a customer-ready response and recommended next step.
+- Adds an AI analyst layer that summarizes customer risk, recommended owner, and response improvements.
 
-- Keyword-based ticket classification
-- Priority scoring
-- Knowledge-base retrieval
-- Draft customer response generation
-- Escalation recommendation
-- JSON report output
+## AI Features
+
+- Local AI analyst for ticket risk summaries and escalation reasoning.
+- AI-generated response critique grounded in the deterministic classification result.
+- Structured JSON output so the AI result can be used by dashboards or workflow tools.
+- Browser UI panel that displays ticket output and AI insight side by side.
+
+The AI layer is optional. If LM Studio or the local model is unavailable, the deterministic workflow still runs.
+
+## Architecture
+
+```text
+samples/tickets.json
+        |
+        v
+Deterministic ticket classifier -> priority scorer -> KB retrieval -> response draft
+        |
+        v
+Local AI analyst endpoint -> executive summary, risk, owner, improved response
+        |
+        v
+Browser UI / JSON output
+```
 
 ## Run
 
 ```powershell
-python app.py --tickets samples/tickets.json --kb samples/knowledge_base.json
+run.bat
 ```
 
-With local AI copilot enabled:
+Then open the local browser URL printed by the script.
 
-```powershell
-python app.py --tickets samples/tickets.json --kb samples/knowledge_base.json --use-ai
-```
+## Local AI Setup
+
+The app is designed for a local OpenAI-compatible server such as LM Studio.
+
+- Default endpoint: `http://127.0.0.1:1234/v1/chat/completions`
+- Default model used in the project: `google/gemma-4-e4b`
+
+## Main Files
+
+- `app.py` - ticket classification, priority scoring, KB retrieval, and AI analyst prompt.
+- `server.py` - local web API for the browser UI.
+- `web/index.html` - operator-facing interface.
+- `samples/tickets.json` - example ticket queue.
+- `samples/knowledge_base.json` - category-specific support guidance.
 
 ## Example Output
 
-The program prints a JSON report with:
-
-- ticket id
-- category
-- priority
-- matched knowledge-base article
-- draft response
-- recommended next step
-- optional `ai_copilot` section with executive summary, risk level, recommended owner, and improved response
-
-## Engineering Impact
-- Built a Python support-ticket agent that classifies customer issues, retrieves relevant knowledge-base guidance, drafts responses, and recommends escalation steps.
-- Designed a structured agent workflow with classify, retrieve, draft, and route stages, producing JSON outputs for review or dashboard integration.
-- Implemented lightweight priority scoring and response generation to demonstrate practical AI-support automation patterns.
-
-## Project Workbench
-
-Launch the production-style desktop workbench with:
-
-```powershell
-launch-workbench.bat
-```
-
-What it adds:
-
-- Local-first AI copilot using `google/gemma-4-e4b` by default
-- Operator-focused workbench for reviewing real project inputs and outputs
-- System design, production-impact, and operational brief generation on demand
-- Grounded responses based on this project's README, sample files, and deterministic outputs
-
+The output includes ticket category, priority score, knowledge article, next step, drafted response, and an optional `ai_copilot` section with executive summary, risk level, recommended owner, and response improvement.
