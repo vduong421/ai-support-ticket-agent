@@ -2,6 +2,10 @@
 
 AI Support Ticket Agent is a local support-operations tool that classifies customer tickets, retrieves the most relevant knowledge-base article, drafts a first response, and recommends whether the issue should be answered, escalated, or debugged further.
 
+## Product Screenshot
+
+![Product screenshot](assets/product-screenshot.png)
+
 The system combines deterministic routing logic with a local AI analyst so teams can keep rule-based results reproducible while using AI to explain risk, ownership, and next steps in plain language.
 
 ## What It Does
