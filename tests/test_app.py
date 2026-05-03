@@ -1,3 +1,13 @@
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from app import analyze_ticket, classify_ticket, priority_score
 
 

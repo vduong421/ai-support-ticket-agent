@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Support Ticket Dashboard</title>
+
+<style>
+body {
+    font-family: "Segoe UI";
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+.header {
+    background: #1e293b;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #38bdf8;
+}
+
+button {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .table td {
+    padding: 8px;
+    border-bottom: 1px solid #334155;
+}
+
+.table th {
+    text-align: left;
+    color: #38bdf8;
+}
+
+.table tr:hover {
+    background: #334155;
+    cursor: pointer;
+}
+
+.high { color:#ef4444; font-weight:bold; }
+.medium { color:#f59e0b; }
+.low { color:#22c55e; }
+
+.input {
+    padding: 6px;
+    border-radius: 4px;
+    border: none;
+    width: 300px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+Support Ticket Dashboard
+</div>
+
+<div class="container">
+
+<div class="card">
+<div class="section-title">AI Analyst</div>
+<button onclick="ai()">Analyze Selected</button>
+<div id="ai_status" style="margin-top:6px;color:#94a3b8;">Status: Idle</div>
+<div id="ai"></div>
+</div>
+
+<div class="card">
+<div class="section-title">Ask Local AI</div>
+<input id="q" class="input"/>
+<button onclick="ask()">Ask</button>
+<div id="chat_status" style="margin-top:6px;color:#94a3b8;">Status: Idle</div>
+<div id="chat"></div>
+</div>
+
+<div class="card">
+<div class="section-title">Ticket Pipeline</div>
+<div id="table"></div>
+</div>
+
+<script>
+let tickets = [];
+let selected = null;
+
+function priorityClass(p){
+ if(p >= 7) return "high";
+ if(p >= 4) return "medium";
+ return "low";
+}
+
+async function run(){
+ let r = await fetch('/api/run');
+ tickets = await r.json();
+
+if(!tickets.length){
+   document.getElementById("table").innerHTML =
+   "<div style='color:#94a3b8'>No tickets found</div>";
+   return;
+}
+
+let html = "<table class='table'><tr><th>ID</th><th>Category</th><th>Priority</th><th>Next Step</th></tr>";
+
+tickets.forEach((t,i)=>{
+   html += "<tr id='row_"+i+"' onclick='selectTicket("+i+")'>";
+   html += "<td>"+t.ticket_id+"</td>";
+   html += "<td>"+t.category+"</td>";
+   html += "<td class='"+priorityClass(t.priority_score)+"'>"+t.priority_score+"</td>";
+   html += "<td>"+t.next_step+"</td>";
+   html += "</tr>";
+});
+
+ html += "</table>";
+
+ document.getElementById("table").innerHTML = html;
+selected = tickets.length ? tickets[0] : null;
+if(selected){
+    document.getElementById("ai").innerHTML = "<b>Selected:</b> " + selected.ticket_id;
+}
+}
+
+function selectTicket(i){
+ selected = tickets[i];
+
+ document.querySelectorAll("tr").forEach(r=>r.style.background="");
+ let row = document.getElementById("row_"+i);
+ if(row) row.style.background = "#334155";
+
+ document.getElementById("ai").innerHTML =
+ "<b>Selected:</b> "+selected.ticket_id+"<br>"+
+ (selected.draft_response || "");
+}
+
+async function ai(){
+ if(!selected){
+   document.getElementById("ai").innerHTML = "No ticket selected. Click a row first.";
+   return;
+ }
+
+ document.getElementById("ai_status").innerHTML = "Status: Running local AI...";
+
+ let r = await fetch('/api/ai-analyst',{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body: JSON.stringify({ticket:selected})
+ });
+
+let d;
+try{
+    d = await r.json();
+}catch(e){
+    document.getElementById("ai_status").innerHTML = "Status: Error";
+    document.getElementById("ai").innerHTML = "Invalid response from server";
+    return;
+}
+
+document.getElementById("ai_status").innerHTML = "Status: Done";
+
+document.getElementById("ai").innerHTML =
+`
+<div><b>Summary:</b><br>${d.executive_summary}</div><br>
+<div><b>Risk:</b> ${d.customer_risk}</div><br>
+<div><b>Next Step:</b> ${d.suggested_next_action}</div><br>
+<div><b>Improved Response:</b><br>${d.improved_response}</div>
+`;
+}
+
+async function ask(){
+ let q = document.getElementById("q").value.trim();
+ if(!q){
+    document.getElementById("chat").innerHTML = "Enter a question.";
+    return;
+ }
+
+ document.getElementById("chat_status").innerHTML = "Status: Running local AI...";
+
+ let r = await fetch('/api/chat',{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body: JSON.stringify({question:q})
+ });
+
+let d;
+try{
+    d = await r.json();
+}catch(e){
+    document.getElementById("chat_status").innerHTML = "Status: Error";
+    document.getElementById("chat").innerHTML = "Invalid response from server";
+    return;
+}
+
+document.getElementById("chat_status").innerHTML = "Status: Done";
+
+document.getElementById("chat").innerHTML =
+   "<b>Answer:</b> "+d.answer+"<br><br>"+
+   "<b>Evidence:</b> "+d.evidence+"<br><br>"+
+   "<b>Next:</b> "+d.next_action;
+}
+window.onload = function(){
+    run();
+};
+</script>
+
+</div>
+
+</body>
+</html>
